@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: baileys-api
+    runtime: node
+    region: oregon
+    plan: starter
+    buildCommand: npm install
+    startCommand: node src/index.js
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false   # Set manually in Render dashboard — Atlas URI for baileys_api DB
+      - key: USE_MONGO_AUTH
+        value: "true"
