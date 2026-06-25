@@ -184,6 +184,10 @@ export async function connectSession(sessionId, userId) {
     }
   });
 
+  socket.ev.on('contacts.upsert', async (contacts) => {
+    for (const c of contacts) await upsertContact(sessionDoc, c);
+  });
+
   socket.ev.on('chats.upsert', async (chats) => {
     for (const c of chats) await upsertChat(sessionDoc, c);
   });
@@ -279,6 +283,29 @@ async function upsertChat(sessionDoc, chat) {
     );
   } catch (e) {
     console.error('[Chat sync]', e.message);
+  }
+}
+
+async function upsertContact(sessionDoc, contact) {
+  try {
+    const db = getDb();
+    await db.collection('contacts').updateOne(
+      { jid: contact.id, sessionId: sessionDoc._id },
+      {
+        $set: {
+          jid: contact.id,
+          name: contact.name || contact.notify || null,
+          pushName: contact.notify || null,
+          lids: contact.lid ? [contact.lid] : [],
+          sessionId: sessionDoc._id,
+          updatedAt: new Date(),
+        },
+        $setOnInsert: { createdAt: new Date() },
+      },
+      { upsert: true }
+    );
+  } catch (e) {
+    console.error('[Contact sync]', e.message);
   }
 }
 

@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js';
 import sessionRoutes from './routes/sessions.js';
 import messageRoutes from './routes/messages.js';
 import chatRoutes from './routes/chats.js';
+import contactRoutes from './routes/contacts.js';
 import webhookRoutes from './routes/webhooks.js';
 
 const app = express();
@@ -16,7 +17,8 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/bailey
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Health check (no auth)
+// Health / root — server_up? in Rails pings GET / expecting Net::HTTPSuccess
+app.get('/', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 
 // Auth routes (no X-API-Key required)
@@ -26,6 +28,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/sessions', apiKeyAuth, sessionRoutes);
 app.use('/api/messages', apiKeyAuth, messageRoutes);
 app.use('/api/chats', apiKeyAuth, chatRoutes);
+app.use('/api/contacts', apiKeyAuth, contactRoutes);
 app.use('/api/webhooks', apiKeyAuth, webhookRoutes);
 
 // Global error handler

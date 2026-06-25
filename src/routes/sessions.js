@@ -77,9 +77,10 @@ router.get('/:id/qr', async (req, res, next) => {
       const doc = await getDb().collection('sessions').findOne({ sessionId: req.params.id });
       const dbQr = doc?.qrCode;
       if (!dbQr) return res.status(404).json({ success: false, error: 'QR not available' });
-      return res.json({ success: true, qrCode: dbQr, timestamp: new Date().toISOString() });
+      return res.json({ success: true, qr: dbQr, qrCode: dbQr, timestamp: new Date().toISOString() });
     }
-    res.json({ success: true, qrCode, timestamp: new Date().toISOString() });
+    // Return as 'qr' (key expected by WhatsappTrackController) AND 'qrCode' for compatibility
+    res.json({ success: true, qr: qrCode, qrCode, timestamp: new Date().toISOString() });
   } catch (err) { next(err); }
 });
 
