@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Crea la etiqueta anotada vAAAA.MM.DD-N sobre origin/main, la sube y crea la Release. Fallos solo avisan.
+set -u
+git fetch -q origin main --tags || exit 0
+dia=$(date -u +%Y.%m.%d); n=1
+while git rev-parse -q --verify "refs/tags/v$dia-$n" >/dev/null; do n=$((n+1)); done
+tag="v$dia-$n"
+git tag -a "$tag" -m "Versión $tag" origin/main && git push -q origin "$tag" \
+  && { command -v gh >/dev/null && gh release create "$tag" --generate-notes --title "$tag" || true; } \
+  && echo "Etiqueta $tag" || echo "AVISO: no se pudo etiquetar" >&2
+exit 0
