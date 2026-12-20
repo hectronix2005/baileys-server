@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Etiqueta el commit desplegado como vAAAA.MM.DD-N, la sube y crea la Release.
+# Uso: bin/etiquetar [commit]   (tras desplegar con `git push heroku main` y ver /health en verde)
+# Si falla, solo avisa: nunca debe tumbar un despliegue.
+commit="${1:-HEAD}"
+dia="$(date +%Y.%m.%d)"
+n=1
+while git rev-parse -q --verify "refs/tags/v$dia-$n" >/dev/null || git ls-remote --exit-code --tags origin "v$dia-$n" >/dev/null 2>&1; do n=$((n+1)); done
+tag="v$dia-$n"
+git tag -a "$tag" -m "Despliegue $tag" "$commit" && git push origin "$tag" \
+  || { echo "AVISO: no se pudo crear/subir la etiqueta $tag" >&2; exit 0; }
+command -v gh >/dev/null 2>&1 && gh release create "$tag" --generate-notes --verify-tag >/dev/null 2>&1 \
+  || echo "AVISO: sin Release de GitHub (solo etiqueta $tag)" >&2
+echo "Etiqueta: $tag"
+exit 0
