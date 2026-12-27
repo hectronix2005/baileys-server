@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Etiqueta el commit desplegado como vAAAA.MM.DD-N, la sube y crea la Release.
-# Uso: bin/etiquetar [commit]   (tras desplegar con `git push heroku main` y ver /health en verde)
-# Si falla, solo avisa: nunca debe tumbar un despliegue.
+# Etiqueta un commit como vAAAA.MM.DD-N, la sube y crea la Release.
+# Uso: bin/etiquetar [commit]   (por defecto HEAD)
+# Si falla, solo avisa.
 commit="${1:-HEAD}"
 dia="$(date +%Y.%m.%d)"
 n=1
